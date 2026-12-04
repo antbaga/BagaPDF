@@ -6,7 +6,7 @@
   const esc = BP.esc;
   const app = $('#app'), dlgRoot = $('#dlg');
 
-  const CATS = [['organize', 'Organize'], ['optimize', 'Optimize'], ['convert', 'Convert to PDF'], ['export', 'Convert from PDF'], ['edit', 'Edit & sign'], ['security', 'Security']];
+  const CATS = [['organize', 'Organize'], ['optimize', 'Optimize'], ['convert', 'Convert to PDF'], ['export', 'Convert from PDF'], ['edit', 'Edit & sign'], ['security', 'Security'], ['image', 'Images']];
   const ICON = {
     merge: 'M8 3v6l4 4 4-4V3M12 13v8', split: 'M12 3v6M12 9l-6 6v6M12 9l6 6v6', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', extract: 'M6 3h9l4 4v6M6 3v18h6M15 17h7M19 14l3 3-3 3',
     organize: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', rotate: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', mix: 'M4 7h4l8 10h4M4 17h4l2.5-3M14 10l2-3h4M17 4l3 3-3 3M17 14l3 3-3 3',
@@ -21,6 +21,10 @@
     bates: 'M4 6h16v12H4zM7 9v6M10 9v6M12 9v6M15 9v6M17 9v6', forms: 'M4 4h16v16H4zM7 8h4M7 12h10M7 16h10M14 8h3', flatten: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
     annots: 'M4 4h16v12H8l-4 4zM9 8l6 4M15 8l-6 4', bookmarks: 'M6 3h12v18l-6-4-6 4z', meta: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7h.01',
     attach: 'M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7', compare: 'M4 4h7v16H4zM13 4h7v16h-7zM7 9h1M16 9h1M7 13h1M16 13h1',
+    imgcompress: 'M4 4h16v16H4zM9 9l6 6M15 9v6H9', imgresize: 'M3 3h7M3 3v7M21 21h-7M21 21v-7M3 3l7 7M21 21l-7-7', imgcrop: 'M6 2v16h16M2 6h16v16',
+    tojpg: 'M4 4h16v16H4zM8 15l3-3 2 2 3-3M7 8h.01', imgconvert: 'M4 7h13l-3-3M20 17H7l3 3', imgrotate: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5', imgwatermark: 'M4 4h16v16H4zM8 16l8-8M12 16h4v-4',
+    photoedit: 'M4 4h16v16H4zM4 15l4-4 5 5 3-3 4 4M12 4v4M9 6h6', meme: 'M4 4h16v16H4zM7 8h10M7 16h10', upscale: 'M4 14v6h6M14 4h6v6M20 4l-7 7M4 20l7-7',
+    blurface: 'M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM4 21c1-4 4-6 8-6s7 2 8 6M8 9h8M8 11h8', removebg: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 21c.8-4 3.5-6 7-6s6.2 2 7 6M2 2l20 20',
     protect: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', unlock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2M12 15v2', sanitize: 'M14 3l7 7-9 9H7l-4-4zM10 7l7 7M3 21h10'
   };
   const icon = (id, s) => '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICON[id] || ICON.edit) + '"/></svg>';
@@ -46,7 +50,7 @@
     const cats = CATS.filter(([c]) => TOOLS.list.some(t => t.cat === c && match(t)));
     app.innerHTML = '<header class="top band"><div class="wrap">' +
       '<div class="topbar"><a class="brand" href="#">' + logo() + '<b>BagaPDF</b></a><span class="topr"><span class="privacy">Your files are processed on your own device. Nothing is uploaded.</span>' + (canInstall() ? '<button class="btn sm inst" id="inst">Install app</button>' : '') + '</span></div>' +
-      '<div class="hero"><div><h1>Every PDF tool you need, in one place</h1><p>Merge, split, compress, convert, edit, sign, OCR and protect PDFs. ' + TOOLS.list.length + ' tools, free, right in your browser.</p></div>' +
+      '<div class="hero"><div><h1>Every PDF and image tool you need, in one place</h1><p>Merge, split, compress, convert, edit, sign, OCR and protect PDFs, and resize, crop, convert and retouch images. ' + TOOLS.list.length + ' tools, free, right in your browser.</p></div>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search tools</span><input id="q" type="search" placeholder="Search a tool, e.g. compress" value="' + esc(S.q) + '" autocomplete="off"></label></div>' +
       '<div class="chips" role="group" aria-label="Filter by category">' + [['all', 'All tools']].concat(CATS).map(([c, n]) => '<button class="chip" data-f="' + c + '" aria-pressed="' + (S.filter === c) + '">' + n + '</button>').join('') + '</div>' +
       '</div></header><main class="band"><div class="wrap">' +
@@ -128,6 +132,7 @@
     else if (t.mode === 'compare') renderCompare(w);
     else renderFileList(w);
     if (!wideMode) renderSide();
+    if (t.live || t.preview) refreshPreview();
   }
 
   function dropzone(compact) {
@@ -153,8 +158,7 @@
   function accepts(t, f) {
     const a = t.accept;
     if (a === '.pdf') return /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
-    if (a === 'image/*') return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name);
-    return a.split(',').some(x => x.trim() && (x.startsWith('.') ? f.name.toLowerCase().endsWith(x.trim()) : f.type === x.trim()));
+    return a.split(',').map(x => x.trim()).filter(Boolean).some(x => x === 'image/*' ? (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|svg|avif)$/i.test(f.name)) : x.startsWith('.') ? f.name.toLowerCase().endsWith(x) : f.type === x);
   }
 
   async function addFiles(list) {
@@ -283,27 +287,85 @@
   }
   function bindFields(root) {
     const spec = id => S.spec.find(f => f.id === id);
-    const rerenderIfDeps = () => { if (S.spec.some(f => f.show)) renderSide(); if (S.tool.preview === 'crop') previewCrop(); };
+    const rerenderIfDeps = () => { if (S.spec.some(f => f.show)) renderSide(); refreshPreview(); };
     $$('[data-o]', root).forEach(el => {
       const f = spec(el.dataset.o);
       const ev = (el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'color') ? 'change' : 'input';
       el.addEventListener(ev, () => {
         S.o[f.id] = el.type === 'checkbox' ? el.checked : el.value;
         if (f.type === 'range') { const s = $('#o-' + f.id + '-v'); if (s) s.textContent = el.value; }
-        if (ev === 'change') rerenderIfDeps(); else if (S.tool.preview === 'crop') previewCrop();
+        if (ev === 'change') rerenderIfDeps(); else refreshPreview();
       });
     });
-    $$('[data-seg]', root).forEach(b => b.onclick = () => { S.o[b.dataset.seg] = b.dataset.v; renderSide(); if (S.tool.preview === 'crop') previewCrop(); });
+    $$('[data-seg]', root).forEach(b => b.onclick = () => { S.o[b.dataset.seg] = b.dataset.v; renderSide(); refreshPreview(); });
     $$('[data-radio]', root).forEach(el => el.onchange = () => { S.o[el.dataset.radio] = el.value; rerenderIfDeps(); });
     $$('[data-multi]', root).forEach(el => el.onchange = () => { const k = el.dataset.multi; S.o[k] = $$('[data-multi="' + k + '"]', root).filter(x => x.checked).map(x => x.value); });
     $$('[data-file]', root).forEach(el => el.onchange = async () => {
       const f = spec(el.dataset.file); const arr = [];
       for (const x of el.files) arr.push({ name: x.name, mime: x.type, bytes: new Uint8Array(await x.arrayBuffer()) });
-      S.o[f.id] = f.multi ? (S.o[f.id] || []).concat(arr) : arr[0]; renderSide();
+      S.o[f.id] = f.multi ? (S.o[f.id] || []).concat(arr) : arr[0]; renderSide(); refreshPreview();
     });
     $$('[data-ol]', root).forEach(el => el.oninput = () => { const r = S.o.rows[+el.dataset.ol]; r[el.dataset.k] = el.dataset.k === 'title' ? el.value : +el.value; });
     $$('[data-oldel]', root).forEach(b => b.onclick = () => { S.o.rows.splice(+b.dataset.oldel, 1); renderSide(); });
     const add = $('#oladd', root); if (add) add.onclick = () => { S.o.rows.push({ title: '', page: 1, level: 0 }); renderSide(); const ins = $$('[data-k="title"]', root); ins[ins.length - 1].focus(); };
+  }
+
+  /* live previews */
+  let pvTimer = null, pvSeq = 0;
+  function refreshPreview() {
+    const t = S.tool; if (!t) return;
+    if (t.preview === 'crop') return previewCrop();
+    if (t.live === 'image') { clearTimeout(pvTimer); pvTimer = setTimeout(previewImage, t.ai ? 400 : 120); }
+    if (t.live === 'crop') previewImgCrop();
+  }
+  async function previewSource() {
+    const f = S.files.find(x => x.status === 'ready'); if (!f) return null;
+    if (!f.pv) { const im = await IMG.decode(f); const s = Math.min(1, 900 / Math.max(im.width || im.naturalWidth, im.height || im.naturalHeight)); f.pv = s < 1 ? IMG.scaleTo(IMG.draw(im), (im.width || im.naturalWidth) * s, (im.height || im.naturalHeight) * s) : IMG.draw(im); f.full = { w: im.width || im.naturalWidth, h: im.height || im.naturalHeight }; }
+    return f;
+  }
+  function previewBox() {
+    const w = $('#work'); if (!w) return null;
+    let box = $('#imgprev'); if (!box) { box = document.createElement('div'); box.id = 'imgprev'; box.style.cssText = 'margin-top:16px;display:grid;gap:8px;justify-items:center'; w.appendChild(box); }
+    return box;
+  }
+  async function previewImage() {
+    const box = previewBox(); if (!box) return; const my = ++pvSeq;
+    const f = await previewSource(); if (!f) return;
+    if (!box.querySelector('canvas')) box.innerHTML = '<small style="color:var(--mute)" id="pvmsg">Preview</small>';
+    const msg = $('#pvmsg'); if (msg) msg.textContent = S.tool.ai ? 'Analysing the preview…' : 'Preview';
+    try {
+      const c = await S.tool.render(f.pv, S.o, true, (x, m) => { if (msg && m) msg.textContent = m; });
+      if (my !== pvSeq || !$('#imgprev')) return;
+      c.style.cssText = 'max-width:100%;max-height:560px;width:auto;height:auto;box-shadow:0 1px 8px rgba(0,0,0,.2);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px';
+      box.innerHTML = ''; box.appendChild(c);
+      const cap = document.createElement('small'); cap.style.color = 'var(--mute)'; cap.id = 'pvmsg';
+      cap.textContent = 'Preview of ' + f.name + (c.faceCount != null ? ' · ' + c.faceCount + ' face' + (c.faceCount === 1 ? '' : 's') + ' found' : '') + (S.files.length > 1 ? ' · the same settings apply to all ' + S.files.length + ' images' : '');
+      box.appendChild(cap);
+    } catch (e) { if (my === pvSeq) box.innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }
+  }
+  async function previewImgCrop() {
+    const box = previewBox(); if (!box) return;
+    const f = await previewSource(); if (!f) return;
+    const ratio = S.o.ratio === 'free' ? 0 : +S.o.ratio; const fr = f.full.w / f.full.h;
+    if (!S.o.crop || S.o.cropRatio !== S.o.ratio) {
+      let w = 0.8, h = 0.8;
+      if (ratio) { if (ratio > fr) { w = 0.9; h = w * fr / ratio; } else { h = 0.9; w = h * ratio / fr; } }
+      S.o.crop = { x: (1 - w) / 2, y: (1 - h) / 2, w, h }; S.o.cropRatio = S.o.ratio;
+    }
+    box.innerHTML = '<div id="cropwrap" style="position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none"><img alt="Image to crop" style="display:block;max-width:100%;max-height:560px" src="' + f.pv.toDataURL('image/jpeg', .85) + '"><div id="cropbox" style="position:absolute;outline:2px solid var(--acc);box-shadow:0 0 0 9999px rgba(16,34,58,.55);cursor:move"><span id="croph" style="position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid #fff;cursor:nwse-resize"></span></div></div><small id="cropsz" style="color:var(--mute)"></small>';
+    box.style.overflow = 'hidden';
+    const wrap = $('#cropwrap'), cb = $('#cropbox');
+    const show = () => { const r = S.o.crop; cb.style.left = r.x * 100 + '%'; cb.style.top = r.y * 100 + '%'; cb.style.width = r.w * 100 + '%'; cb.style.height = r.h * 100 + '%'; $('#cropsz').textContent = Math.round(r.w * f.full.w) + ' × ' + Math.round(r.h * f.full.h) + ' px'; };
+    show();
+    let drag = null;
+    wrap.onpointerdown = e => { const rc = wrap.getBoundingClientRect(); drag = { mode: e.target.id === 'croph' ? 'size' : e.target.id === 'cropbox' ? 'move' : null, x: e.clientX, y: e.clientY, W: rc.width, H: rc.height, o: Object.assign({}, S.o.crop) }; if (!drag.mode) { drag = null; return; } wrap.setPointerCapture(e.pointerId); e.preventDefault(); };
+    wrap.onpointermove = e => {
+      if (!drag) return; const dx = (e.clientX - drag.x) / drag.W, dy = (e.clientY - drag.y) / drag.H, r = S.o.crop, o = drag.o;
+      if (drag.mode === 'move') { r.x = Math.max(0, Math.min(1 - o.w, o.x + dx)); r.y = Math.max(0, Math.min(1 - o.h, o.y + dy)); }
+      else { let w = Math.max(0.03, Math.min(1 - o.x, o.w + dx)), h = Math.max(0.03, Math.min(1 - o.y, o.h + dy)); if (ratio) { h = w * fr / ratio; if (o.y + h > 1) { h = 1 - o.y; w = h * ratio / fr; } } r.w = w; r.h = h; }
+      show();
+    };
+    wrap.onpointerup = wrap.onpointercancel = () => { drag = null; };
   }
 
   /* crop preview on the first page thumbnail */
@@ -427,9 +489,11 @@
       (r.message ? '<p style="margin:0;white-space:pre-line;max-width:40em">' + esc(r.message) + '</p>' : '') +
       '<div class="next"><button class="btn main" id="dlall">' + (many ? 'Download all (.zip)' : 'Download ' + esc(outs[0].name.split('.').pop().toUpperCase())) + '</button></div><p id="dlmsg" style="margin:0;color:var(--mute);font-size:14px"></p>' +
       '<div class="outs">' + outs.map((o, i) => '<div><span>' + esc(o.name) + '</span><span style="display:flex;gap:8px;align-items:center"><small>' + BP.fmtSize(o.size) + '</small>' + (many ? '<button class="btn sm" data-dl="' + i + '">Download</button>' : '') + '</span></div>').join('') + '</div>' +
+      (/\.(png|jpe?g|webp|gif)$/i.test(outs[0].name) ? '<img alt="Result preview" id="resimg" style="max-width:min(100%,560px);max-height:360px;box-shadow:0 1px 8px rgba(0,0,0,.2);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px">' : '') +
       (r.preview && r.preview.text ? '<div class="preview"><b>Preview</b><pre>' + esc(r.preview.text) + '</pre><button class="btn sm" id="copy">Copy text</button></div>' : '') +
       '<div class="next"><button class="btn" id="again">Start over</button>' + (outs.some(o => /\.pdf$/i.test(o.name)) ? '<label class="field" style="grid-auto-flow:column;align-items:center;gap:8px"><span class="lab">Continue with</span><select class="inp" id="chain" style="width:auto"><option value="">Choose a tool…</option>' + TOOLS.list.filter(x => x.accept === '.pdf' && x.id !== t.id).map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '') + '<button class="btn" id="home">All tools</button></div>';
     const say = m => { $('#dlmsg', d).textContent = m || ''; };
+    const ri = $('#resimg', d); if (ri) { const o0 = outs[0]; ri.src = URL.createObjectURL(o0.data instanceof Blob ? o0.data : new Blob([o0.data], { type: /png/.test(o0.name) ? 'image/png' : /gif/.test(o0.name) ? 'image/gif' : /webp/.test(o0.name) ? 'image/webp' : 'image/jpeg' })); }
     const save = async (name, data) => { const res = await BP.download(name, data); say(res.ok ? 'Saved ' + name + '.' : res.msg); };
     $('#dlall', d).onclick = async () => { if (!many) return save(outs[0].name, outs[0].data); say('Zipping…'); const z = await BP.zip(outs, r.zipName || (BP.baseName(S.files[0] ? S.files[0].name : 'bagapdf') + '-' + t.id + '.zip')); save(z.name, z.data); };
     $$('[data-dl]', d).forEach(b => b.onclick = () => save(outs[+b.dataset.dl].name, outs[+b.dataset.dl].data));

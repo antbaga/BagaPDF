@@ -1,8 +1,8 @@
 # BagaPDF
 
-Every PDF tool you need, in your browser. Merge, split, compress, convert, edit, sign, OCR and protect PDFs.
+Every PDF and image tool you need, in your browser. Merge, split, compress, convert, edit, sign, OCR and protect PDFs, and resize, crop, convert and retouch images.
 
-Files are processed on your own device with pdf-lib, PDF.js and Tesseract. Nothing is uploaded.
+Files are processed on your own device with pdf-lib, PDF.js, Tesseract and MediaPipe. Nothing is uploaded.
 
 ## Tools
 
@@ -12,6 +12,7 @@ Files are processed on your own device with pdf-lib, PDF.js and Tesseract. Nothi
 - **Convert from PDF:** JPG/PNG/WebP, text, Word, PowerPoint, Excel, extract images
 - **Edit & sign:** edit, sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
 - **Security:** protect, unlock, redact, remove hidden data
+- **Images:** compress, resize, crop, convert to JPG (including iPhone HEIC), convert to PNG/WebP/GIF or an animated GIF, rotate and flip, watermark, photo editor, meme generator, enlarge, blur faces, remove background (people)
 
 ## Install as an app
 
@@ -23,7 +24,7 @@ BagaPDF is an installable web app and works offline after the first visit.
 
 ## Not included
 
-These need a server: exact-layout Office to PDF, PDF to Office with the original layout, web page to PDF, PDF/A, certified digital signatures.
+These need a server or large AI models: AI upscaling, background removal for objects and products, HTML to image, exact-layout Office to PDF, PDF to Office with the original layout, web page to PDF, PDF/A, certified digital signatures.
 
 ## Run it
 
