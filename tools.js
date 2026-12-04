@@ -1050,5 +1050,5 @@ var TOOLS = (function () {
       return Object.assign(await out1(doc, pdfName(files[0], 'clean')), { message: 'Removed: ' + done.join(', ') + '.' });
     } });
 
-  return { list: T, byId: Object.fromEntries(T.map(t => [t.id, t])), applyEdits, readOutline, buildFromPages };
+  return { list: T, byId: Object.fromEntries(T.map(t => [t.id, t])), applyEdits, readOutline, writeOutline, buildFromPages };
 })();

@@ -6,7 +6,7 @@
   const esc = BP.esc;
   const app = $('#app'), dlgRoot = $('#dlg');
 
-  const CATS = [['organize', 'Organize'], ['optimize', 'Optimize'], ['convert', 'Convert to PDF'], ['export', 'Convert from PDF'], ['edit', 'Edit & sign'], ['security', 'Security'], ['image', 'Images']];
+  const CATS = [['organize', 'Organize'], ['optimize', 'Optimize'], ['convert', 'Convert to PDF'], ['export', 'Convert from PDF'], ['edit', 'Edit & sign'], ['security', 'Security'], ['image', 'Images'], ['media', 'Video & audio'], ['ebook', 'Ebooks & documents'], ['svg', 'SVG & icons'], ['data', 'Data']];
   const ICON = {
     merge: 'M8 3v6l4 4 4-4V3M12 13v8', split: 'M12 3v6M12 9l-6 6v6M12 9l6 6v6', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', extract: 'M6 3h9l4 4v6M6 3v18h6M15 17h7M19 14l3 3-3 3',
     organize: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', rotate: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', mix: 'M4 7h4l8 10h4M4 17h4l2.5-3M14 10l2-3h4M17 4l3 3-3 3M17 14l3 3-3 3',
@@ -25,6 +25,12 @@
     tojpg: 'M4 4h16v16H4zM8 15l3-3 2 2 3-3M7 8h.01', imgconvert: 'M4 7h13l-3-3M20 17H7l3 3', imgrotate: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5', imgwatermark: 'M4 4h16v16H4zM8 16l8-8M12 16h4v-4',
     photoedit: 'M4 4h16v16H4zM4 15l4-4 5 5 3-3 4 4M12 4v4M9 6h6', meme: 'M4 4h16v16H4zM7 8h10M7 16h10', upscale: 'M4 14v6h6M14 4h6v6M20 4l-7 7M4 20l7-7',
     blurface: 'M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM4 21c1-4 4-6 8-6s7 2 8 6M8 9h8M8 11h8', removebg: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 21c.8-4 3.5-6 7-6s6.2 2 7 6M2 2l20 20',
+    svgopt: 'M8 4L3 12l5 8M16 4l5 8-5 8M10 15l2-6 2 6M10.7 13h2.6', svg2png: 'M4 4h7v7H4zM13 13h7v7h-7zM14 6h3a2 2 0 0 1 2 2v3M17 9l2 2 2-2M10 18H7a2 2 0 0 1-2-2v-3M3 15l2-2 2 2', favicon: 'M4 4h7v7H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 15h7v5H4z', palette: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M10 7h.01M15 7h.01',
+    epub2pdf: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6', md2pdf: 'M3 6h18v12H3zM6 15V9l3 3 3-3v6M17 9v6M15 13l2 2 2-2', html2pdf: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16', pdf2md: 'M6 3h9l4 4v14H6zM14 3v5h5M9 17v-5l2 2 2-2v5',
+    vcompress: 'M3 6h13v12H3zM16 10l5-3v10l-5-3M7 10l2 2 2-2M9 8v4', mtrim: 'M6 6a3 3 0 1 0 0 .01M6 18a3 3 0 1 0 0 .01M8.5 7.5L20 18M8.5 16.5L20 6', vconvert: 'M3 6h13v12H3zM16 10l5-3v10l-5-3M6 12h7M10 9l3 3-3 3',
+    aconvert: 'M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', xaudio: 'M3 5h11v9H3zM14 8l4-2v7l-4-2M17 21a2 2 0 1 1 0-.01M19 21V15l3-1', vid2gif: 'M3 5h18v14H3zM10 10H8a2 2 0 0 0 0 4h2v-2M13 10v4M16 14v-4h3M16 12h2', mmerge: 'M3 5h7v6H3zM14 5h7v6h-7zM8 15h8v5H8zM6.5 11v2h11v-2M12 13v2',
+    dataconv: 'M4 4h10v6H4zM10 14h10v6H10zM14 7h3a2 2 0 0 1 2 2v2M10 17H7a2 2 0 0 1-2-2v-2M17 9l2 2 2-2M3 15l2-2 2 2', datamerge: 'M3 4h8v5H3zM13 4h8v5h-8zM7 9v3h10V9M12 12v4M8 16h8v5H8z',
+    dataclean: 'M3 4h18v4H3zM3 12h10M3 16h7M3 20h5M15 13l6 6M21 13l-6 6', datasplit: 'M3 3h18v6H3zM3 15h8v6H3zM13 15h8v6h-8zM7 9v6M17 9v6',
     protect: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', unlock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2M12 15v2', sanitize: 'M14 3l7 7-9 9H7l-4-4zM10 7l7 7M3 21h10'
   };
   const icon = (id, s) => '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICON[id] || ICON.edit) + '"/></svg>';
@@ -41,7 +47,7 @@
     const cats = CATS.filter(([c]) => TOOLS.list.some(t => t.cat === c && match(t)));
     app.innerHTML = '<header class="top band"><div class="wrap">' +
       '<div class="topbar"><a class="brand" href="#">' + logo() + '<b>BagaPDF</b></a><span class="topr"><span class="privacy">Your files are processed on your own device. Nothing is uploaded.</span>' + (canInstall() ? '<button class="btn sm inst" id="inst">Install app</button>' : '') + '</span></div>' +
-      '<div class="hero"><div><h1>Every PDF and image tool you need, in one place</h1><p>Merge, split, compress, convert, edit, sign, OCR and protect PDFs, and resize, crop, convert and retouch images. ' + TOOLS.list.length + ' tools, free, right in your browser.</p></div>' +
+      '<div class="hero"><div><h1>Every file tool you need, in one place</h1><p>Edit, convert, sign and protect PDFs. Retouch images, cut videos, convert audio, ebooks, SVG and spreadsheets. ' + TOOLS.list.length + ' tools, free, right in your browser.</p></div>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search tools</span><input id="q" type="search" placeholder="Search a tool, e.g. compress" value="' + esc(S.q) + '" autocomplete="off"></label></div>' +
       '<div class="chips" role="group" aria-label="Filter by category">' + [['all', 'All tools']].concat(CATS).map(([c, n]) => '<button class="chip" data-f="' + c + '" aria-pressed="' + (S.filter === c) + '">' + n + '</button>').join('') + '</div>' +
       '</div></header><main class="band"><div class="wrap">' +
@@ -49,7 +55,7 @@
       (cats.length ? cats.map(([c, n]) => '<section class="cat"><h2><i style="background:' + catColor(c) + '"></i>' + n + '</h2><div class="grid">' +
         TOOLS.list.filter(t => t.cat === c && match(t)).map(t => '<a class="tool" href="#' + t.id + '" style="--k:' + catColor(t.cat) + '"><span class="ic">' + icon(t.id) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.desc) + '</span></a>').join('') +
         '</div></section>').join('') : '<p class="msg">No tool matches “' + esc(S.q) + '”.</p>') +
-      '</div></main><footer class="band"><div class="wrap">BagaPDF · Processing happens locally with pdf-lib, PDF.js and Tesseract. Large files depend on your device’s memory.</div></footer>';
+      '</div></main><footer class="band"><div class="wrap">BagaPDF · Everything runs on your device, with open-source tools such as pdf-lib, PDF.js, Tesseract and ffmpeg. Large files depend on your device’s memory.</div></footer>';
     const qi = $('#q');
     qi.addEventListener('input', () => { S.q = qi.value; const pos = qi.selectionStart; renderHome(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); });
     $$('.chip').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderHome(); });
@@ -147,7 +153,7 @@
   function accepts(t, f) {
     const a = t.accept;
     if (a === '.pdf') return /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
-    return a.split(',').map(x => x.trim()).filter(Boolean).some(x => x === 'image/*' ? (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|svg|avif)$/i.test(f.name)) : x.startsWith('.') ? f.name.toLowerCase().endsWith(x) : f.type === x);
+    return a.split(',').map(x => x.trim()).filter(Boolean).some(x => x === 'image/*' ? (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|svg|avif)$/i.test(f.name)) : x.endsWith('/*') ? (f.type || '').startsWith(x.slice(0, -1)) : x.startsWith('.') ? f.name.toLowerCase().endsWith(x) : f.type === x);
   }
 
   async function addFiles(list) {
@@ -478,10 +484,12 @@
       (r.message ? '<p style="margin:0;white-space:pre-line;max-width:40em">' + esc(r.message) + '</p>' : '') +
       '<div class="next"><button class="btn main" id="dlall">' + (many ? 'Download all (.zip)' : 'Download ' + esc(outs[0].name.split('.').pop().toUpperCase())) + '</button></div><p id="dlmsg" style="margin:0;color:var(--mute);font-size:14px"></p>' +
       '<div class="outs">' + outs.map((o, i) => '<div><span>' + esc(o.name) + '</span><span style="display:flex;gap:8px;align-items:center"><small>' + BP.fmtSize(o.size) + '</small>' + (many ? '<button class="btn sm" data-dl="' + i + '">Download</button>' : '') + '</span></div>').join('') + '</div>' +
+      (/\.(mp4|webm|mov)$/i.test(outs[0].name) ? '<video controls playsinline id="resmedia" style="max-width:min(100%,640px);max-height:360px;background:#000;border-radius:8px"></video>' : /\.(mp3|m4a|ogg|opus|wav|flac)$/i.test(outs[0].name) ? '<audio controls id="resmedia" style="width:min(100%,480px)"></audio>' : '') +
       (/\.(png|jpe?g|webp|gif)$/i.test(outs[0].name) ? '<img alt="Result preview" id="resimg" style="max-width:min(100%,560px);max-height:360px;box-shadow:0 1px 8px rgba(0,0,0,.2);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px">' : '') +
       (r.preview && r.preview.text ? '<div class="preview"><b>Preview</b><pre>' + esc(r.preview.text) + '</pre><button class="btn sm" id="copy">Copy text</button></div>' : '') +
       '<div class="next"><button class="btn" id="again">Start over</button>' + (outs.some(o => /\.pdf$/i.test(o.name)) ? '<label class="field" style="grid-auto-flow:column;align-items:center;gap:8px"><span class="lab">Continue with</span><select class="inp" id="chain" style="width:auto"><option value="">Choose a tool…</option>' + TOOLS.list.filter(x => x.accept === '.pdf' && x.id !== t.id).map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></label>' : '') + '<button class="btn" id="home">All tools</button></div>';
     const say = m => { $('#dlmsg', d).textContent = m || ''; };
+    const rm = $('#resmedia', d); if (rm) { const o0 = outs[0], x = o0.name.split('.').pop().toLowerCase(); rm.src = URL.createObjectURL(o0.data instanceof Blob ? o0.data : new Blob([o0.data], { type: ({ mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac' })[x] })); }
     const ri = $('#resimg', d); if (ri) { const o0 = outs[0]; ri.src = URL.createObjectURL(o0.data instanceof Blob ? o0.data : new Blob([o0.data], { type: /png/.test(o0.name) ? 'image/png' : /gif/.test(o0.name) ? 'image/gif' : /webp/.test(o0.name) ? 'image/webp' : 'image/jpeg' })); }
     const save = async (name, data) => { const res = await BP.download(name, data); say(res.ok ? 'Saved ' + name + '.' : res.msg); };
     $('#dlall', d).onclick = async () => { if (!many) return save(outs[0].name, outs[0].data); say('Zipping…'); const z = await BP.zip(outs, r.zipName || (BP.baseName(S.files[0] ? S.files[0].name : 'bagapdf') + '-' + t.id + '.zip')); save(z.name, z.data); };

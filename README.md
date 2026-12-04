@@ -1,8 +1,8 @@
 # BagaPDF
 
-Every PDF and image tool you need, in your browser. Merge, split, compress, convert, edit, sign, OCR and protect PDFs, and resize, crop, convert and retouch images.
+Every file tool you need, in your browser. Edit, convert, sign and protect PDFs, retouch images, cut and convert video and audio, and convert ebooks, SVG and spreadsheets.
 
-Files are processed on your own device with pdf-lib, PDF.js, Tesseract and MediaPipe. Nothing is uploaded.
+Files are processed on your own device with pdf-lib, PDF.js, Tesseract, MediaPipe, ffmpeg (WebAssembly), SVGO and SheetJS. Nothing is uploaded.
 
 ## Tools
 
@@ -13,6 +13,10 @@ Files are processed on your own device with pdf-lib, PDF.js, Tesseract and Media
 - **Edit & sign:** edit (change the existing text, move, resize or delete text, images and lines, add new content), sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
 - **Security:** protect, unlock, redact, remove hidden data
 - **Images:** compress, resize, crop, convert to JPG (including iPhone HEIC), convert to PNG/WebP/GIF or an animated GIF, rotate and flip, watermark, photo editor, meme generator, enlarge, blur faces, remove background (people)
+- **Video & audio:** compress video, trim, convert video (MP4, WebM, MOV, MKV, AVI), convert audio (MP3, M4A, OGG, Opus, WAV, FLAC), extract audio, video to GIF, merge
+- **Ebooks & documents:** EPUB to PDF, Markdown to PDF, HTML to PDF, PDF to Markdown
+- **SVG & icons:** optimize SVG, SVG to PNG/JPG/WebP, favicon and app icon set, colour palette from an image
+- **Data:** convert between CSV, JSON, Excel, OpenDocument, HTML and Markdown tables, merge tables, clean up a table, split a table
 
 ## Install as an app
 
@@ -24,7 +28,7 @@ BagaPDF is an installable web app and works offline after the first visit.
 
 ## Not included
 
-These need a server or large AI models: AI upscaling, background removal for objects and products, HTML to image, exact-layout Office to PDF, PDF to Office with the original layout, web page to PDF, PDF/A, certified digital signatures.
+These need a server or large AI models: AI upscaling, live website to PDF, background removal for objects and products, HTML to image, exact-layout Office to PDF, PDF to Office with the original layout, PDF/A, certified digital signatures.
 
 ## Run it
 
