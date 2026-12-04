@@ -10,7 +10,7 @@ Files are processed on your own device with pdf-lib, PDF.js, Tesseract and Media
 - **Optimize:** compress, repair, OCR, grayscale
 - **Convert to PDF:** images, text and Markdown, Excel and CSV
 - **Convert from PDF:** JPG/PNG/WebP, text, Word, PowerPoint, Excel, extract images
-- **Edit & sign:** edit, sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
+- **Edit & sign:** edit (change the existing text, move, resize or delete text, images and lines, add new content), sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
 - **Security:** protect, unlock, redact, remove hidden data
 - **Images:** compress, resize, crop, convert to JPG (including iPhone HEIC), convert to PNG/WebP/GIF or an animated GIF, rotate and flip, watermark, photo editor, meme generator, enlarge, blur faces, remove background (people)
 

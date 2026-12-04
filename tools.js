@@ -808,8 +808,15 @@ var TOOLS = (function () {
     } });
 
   // EDIT
-  add({ id: 'edit', name: 'Edit PDF', cat: 'edit', desc: 'Add text, images, shapes, highlights and drawings. Cover existing text with white-out.', accept: '.pdf', mode: 'editor', editorTools: ['select', 'text', 'image', 'rect', 'ellipse', 'line', 'arrow', 'pen', 'highlight', 'whiteout'], action: 'Save PDF',
-    async run({ files, objects, progress }) { if (!objects.length) throw new Error('Add something to the page first.'); return { outputs: [{ name: pdfName(files[0], 'edited'), data: await applyEdits(files[0].bytes, objects, progress) }] }; } });
+  add({ id: 'edit', name: 'Edit PDF', cat: 'edit', desc: 'Change the existing text, move, resize or delete text, images and lines, and add new text, images and drawings.', accept: '.pdf', mode: 'editor', editorTools: ['content', 'select', 'text', 'image', 'rect', 'ellipse', 'line', 'arrow', 'pen', 'highlight', 'whiteout'], startTool: 'content', action: 'Save PDF',
+    note: 'Edited text keeps the original font when every character you type exists in it. Otherwise that block switches to Helvetica, Times or Courier.',
+    async run({ files, objects, content, progress }) {
+      const has = !!(content && PE.hasChanges(content.changes));
+      if (!objects.length && !has) throw new Error('Change something on the page first.');
+      let src = files[0].bytes;
+      if (has) { progress(0.2, 'Writing your changes'); src = (await PE.build(content.pe, content.changes)).bytes; }
+      return { outputs: [{ name: pdfName(files[0], 'edited'), data: objects.length ? await applyEdits(src, objects, progress) : src }] };
+    } });
 
   add({ id: 'sign', name: 'Sign PDF', cat: 'edit', desc: 'Draw, type or upload your signature and place it on the page. Add initials and the date.', accept: '.pdf', mode: 'editor', editorTools: ['select', 'signature', 'initials', 'date', 'text', 'image'], startTool: 'signature', action: 'Sign PDF',
     note: 'This adds a visual signature, which is what most everyday documents need. It is not a certificate-based digital signature.',

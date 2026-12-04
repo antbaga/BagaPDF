@@ -1,6 +1,6 @@
 /* BagaPDF service worker: makes the app installable and usable offline. */
-const VERSION = 'bagapdf-v4';
-const SHELL = ['./', 'index.html', 'app.js', 'tools.js', 'images.js', 'ui.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const VERSION = 'bagapdf-v5';
+const SHELL = ['./', 'index.html', 'app.js', 'pdfedit.js', 'tools.js', 'images.js', 'ui.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 // libraries every tool may need; cached at install so the app works offline after the first visit
 const LIBS = [
