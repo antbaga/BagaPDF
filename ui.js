@@ -45,11 +45,12 @@
     const match = t => (S.filter === 'all' || t.cat === S.filter) && (!q || (t.name + ' ' + t.desc).toLowerCase().includes(q));
     const cats = CATS.filter(([c]) => TOOLS.list.some(t => t.cat === c && match(t)));
     app.innerHTML = '<header class="top band"><div class="wrap">' +
-      '<div class="topbar"><a class="brand" href="#">' + logo() + '<b>BagaPDF</b></a><span class="privacy">Your files are processed on your own device. Nothing is uploaded.</span></div>' +
+      '<div class="topbar"><a class="brand" href="#">' + logo() + '<b>BagaPDF</b></a><span class="topr"><span class="privacy">Your files are processed on your own device. Nothing is uploaded.</span>' + (canInstall() ? '<button class="btn sm inst" id="inst">Install app</button>' : '') + '</span></div>' +
       '<div class="hero"><div><h1>Every PDF tool you need, in one place</h1><p>Merge, split, compress, convert, edit, sign, OCR and protect PDFs. ' + TOOLS.list.length + ' tools, free, right in your browser.</p></div>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search tools</span><input id="q" type="search" placeholder="Search a tool, e.g. compress" value="' + esc(S.q) + '" autocomplete="off"></label></div>' +
       '<div class="chips" role="group" aria-label="Filter by category">' + [['all', 'All tools']].concat(CATS).map(([c, n]) => '<button class="chip" data-f="' + c + '" aria-pressed="' + (S.filter === c) + '">' + n + '</button>').join('') + '</div>' +
       '</div></header><main class="band"><div class="wrap">' +
+      (S.pre && S.pre.length ? '<div class="openbar"><b>' + esc(S.pre.map(f => f.name).join(', ')) + '</b><span>is ready. Pick a tool below.</span><span style="flex:1"></span><button class="btn sm" id="dropopen">Cancel</button></div>' : '') +
       (cats.length ? cats.map(([c, n]) => '<section class="cat"><h2><i style="background:' + catColor(c) + '"></i>' + n + '</h2><div class="grid">' +
         TOOLS.list.filter(t => t.cat === c && match(t)).map(t => '<a class="tool" href="#' + t.id + '" style="--k:' + catColor(t.cat) + '"><span class="ic">' + icon(t.id) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.desc) + '</span></a>').join('') +
         '</div></section>').join('') : '<p class="msg">No tool matches “' + esc(S.q) + '”.</p>') +
@@ -59,6 +60,34 @@
     const qi = $('#q');
     qi.addEventListener('input', () => { S.q = qi.value; const pos = qi.selectionStart; renderHome(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); });
     $$('.chip').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderHome(); });
+    const ib = $('#inst'); if (ib) ib.onclick = install;
+    const dob = $('#dropopen'); if (dob) dob.onclick = () => { S.pre = null; renderHome(); };
+    if (S.pre && S.pre.length) $$('.tool').forEach(a => { const t = TOOLS.byId[a.getAttribute('href').slice(1)]; if (t && t.accept !== '.pdf') a.style.display = 'none'; });
+  }
+
+  /* ---------------- install as an app (PWA) ---------------- */
+  let deferredPrompt = null;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function canInstall() { return !standalone() && !BP.inClaude() && !!(deferredPrompt || isIOS()); }
+  async function install() {
+    if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) { } deferredPrompt = null; if (S.view === 'home') renderHome(); return; }
+    dlgRoot.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Install BagaPDF"><div><h3 style="font-size:22px">Install BagaPDF</h3><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p style="margin:0;color:var(--mute);font-size:14px">BagaPDF then opens full screen from your home screen, and works offline after the first visit.</p><div style="display:flex;justify-content:flex-end"><button class="btn" id="dclose">Got it</button></div></div></div>';
+    $('#dclose', dlgRoot).onclick = () => { dlgRoot.innerHTML = ''; };
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (S.view === 'home') renderHome(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; if (S.view === 'home') renderHome(); });
+  if ('serviceWorker' in navigator && !BP.inClaude() && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+  }
+  // PDFs opened with "Open with BagaPDF" on desktop
+  if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(async params => {
+      if (!params.files || !params.files.length) return;
+      S.pre = [];
+      for (const h of params.files) { const f = await h.getFile(); S.pre.push({ id: ++seq, name: f.name, mime: f.type || 'application/pdf', bytes: new Uint8Array(await f.arrayBuffer()), status: 'loading' }); }
+      S.tool = null; if (location.hash) location.hash = ''; else renderHome();
+    });
   }
   function logo() { return '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="2" width="22" height="28" rx="3" fill="currentColor" opacity=".25"/><rect x="8" y="5" width="22" height="27" rx="3" fill="currentColor"/><path d="M13 13h12M13 18h12M13 23h7" stroke="var(--sky)" stroke-width="2.4" stroke-linecap="round"/></svg>'; }
 

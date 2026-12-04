@@ -13,6 +13,14 @@ Files are processed on your own device with pdf-lib, PDF.js and Tesseract. Nothi
 - **Edit & sign:** edit, sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
 - **Security:** protect, unlock, redact, remove hidden data
 
+## Install as an app
+
+BagaPDF is an installable web app and works offline after the first visit.
+
+- **Windows, Mac, Linux (Chrome or Edge):** click **Install app** on the home page, or the install icon in the address bar.
+- **Android (Chrome):** tap **Install app**, or menu > **Add to Home screen**.
+- **iPhone and iPad (Safari):** Share > **Add to Home Screen**.
+
 ## Not included
 
 These need a server: exact-layout Office to PDF, PDF to Office with the original layout, web page to PDF, PDF/A, certified digital signatures.
