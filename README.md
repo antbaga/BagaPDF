@@ -1,0 +1,22 @@
+# BagaPDF
+
+Every PDF tool you need, in your browser. Merge, split, compress, convert, edit, sign, OCR and protect PDFs.
+
+Files are processed on your own device with pdf-lib, PDF.js and Tesseract. Nothing is uploaded.
+
+## Tools
+
+- **Organize:** merge, split, remove pages, extract pages, organize, rotate, alternate & mix, pages per sheet, resize, crop
+- **Optimize:** compress, repair, OCR, grayscale
+- **Convert to PDF:** images, text and Markdown, Excel and CSV
+- **Convert from PDF:** JPG/PNG/WebP, text, Word, PowerPoint, Excel, extract images
+- **Edit & sign:** edit, sign, watermark, page numbers, header & footer, Bates numbering, fill forms, flatten, remove annotations, bookmarks, metadata, attachments, compare
+- **Security:** protect, unlock, redact, remove hidden data
+
+## Not included
+
+These need a server: exact-layout Office to PDF, PDF to Office with the original layout, web page to PDF, PDF/A, certified digital signatures.
+
+## Run it
+
+Static site, no build step. Open `index.html` from any web server, or enable GitHub Pages on the `main` branch.
