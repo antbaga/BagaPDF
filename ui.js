@@ -29,15 +29,6 @@
   };
   const icon = (id, s) => '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICON[id] || ICON.edit) + '"/></svg>';
   const catColor = c => 'var(--c-' + c + ')';
-  const SERVER = [
-    ['Word, PowerPoint and Excel to PDF with exact layout', 'Needs an office engine such as LibreOffice running on a server. Spreadsheets and text already convert here, with basic formatting.'],
-    ['PDF to editable Word, PowerPoint or Excel with the original layout', 'Here you get editable text, image slides and detected tables. Rebuilding columns, tables and fonts faithfully needs a server-side converter.'],
-    ['HTML or web page (URL) to PDF', 'Needs a headless browser on a server to fetch and print the page.'],
-    ['PDF/A for archiving', 'Needs font embedding, colour profiles and validation (for example Ghostscript and veraPDF) on a server.'],
-    ['Certified digital signatures and signature requests by email', 'Needs certificates, a timestamp authority, accounts and email sending. Sign PDF here adds a visual signature only.'],
-    ['Accounts, cloud storage, batch jobs and paid plans', 'Need a backend with user accounts and payments.']
-  ];
-
   const S = { tool: null, files: [], o: {}, spec: [], pages: [], thumbs: {}, view: 'home', busy: false, err: '', result: null, filter: 'all', q: '', pre: null };
   let seq = 0;
 
@@ -58,8 +49,6 @@
       (cats.length ? cats.map(([c, n]) => '<section class="cat"><h2><i style="background:' + catColor(c) + '"></i>' + n + '</h2><div class="grid">' +
         TOOLS.list.filter(t => t.cat === c && match(t)).map(t => '<a class="tool" href="#' + t.id + '" style="--k:' + catColor(t.cat) + '"><span class="ic">' + icon(t.id) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.desc) + '</span></a>').join('') +
         '</div></section>').join('') : '<p class="msg">No tool matches “' + esc(S.q) + '”.</p>') +
-      '<section class="note-srv"><h3>Not in this version, and why</h3><p style="margin:0 0 8px">Everything above runs in your browser. These need a server, so they are left out rather than faked:</p><ul style="margin:0;padding-left:20px">' +
-      SERVER.map(([a, b]) => '<li><b>' + a + '.</b> ' + b + '</li>').join('') + '</ul></section>' +
       '</div></main><footer class="band"><div class="wrap">BagaPDF · Processing happens locally with pdf-lib, PDF.js and Tesseract. Large files depend on your device’s memory.</div></footer>';
     const qi = $('#q');
     qi.addEventListener('input', () => { S.q = qi.value; const pos = qi.selectionStart; renderHome(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); });
