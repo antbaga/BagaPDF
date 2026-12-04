@@ -127,7 +127,7 @@
     else if (t.mode === 'compare') renderCompare(w);
     else renderFileList(w);
     if (!wideMode) renderSide();
-    if (t.live || t.preview) refreshPreview();
+    refreshPreview();
   }
 
   function dropzone(compact) {
@@ -173,7 +173,7 @@
       if (f.status && f.status !== 'loading') continue;
       const isPdf = /pdf/.test(f.mime) || /\.pdf$/i.test(f.name);
       f.kind = isPdf ? 'pdf' : /^image\//.test(f.mime) ? 'image' : 'other';
-      if (!isPdf || t.noPreload) { f.status = 'ready'; if (f.kind === 'image') f.thumb = URL.createObjectURL(new Blob([f.bytes], { type: f.mime })); continue; }
+      if (!isPdf || t.noPreload) { f.status = 'ready'; if (f.kind === 'image') f.thumb = URL.createObjectURL(new Blob([f.bytes], { type: f.mime })); else { const k = fkind(f); if (k === 'video') videoThumb(f); else if (k !== 'other') f.thumb = kindIcon(k); } continue; }
       try {
         const st = await BP.isEncrypted(f.bytes);
         if (st.encrypted) { f.status = 'locked'; continue; }
@@ -183,6 +183,11 @@
       } catch (e) { f.status = 'error'; f.err = 'Could not open this PDF. Try Repair PDF.'; }
     }
     await afterFilesChanged();
+  }
+  function kindIcon(k) {
+    const P = { audio: 'M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', table: 'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16', md: 'M3 6h18v12H3zM6 15V9l3 3 3-3v6M17 9v6M15 13l2 2 2-2', html: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16', epub: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6', text: 'M6 3h9l4 4v14H6zM9 9h6M9 13h6M9 17h4' };
+    if (!P[k]) return '';
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -8 36 40"><path d="' + P[k] + '" fill="none" stroke="#5b6b80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   }
   async function finishPdf(f) {
     const pd = await BP.pdfjsDoc(f.bytes); f.pages = pd.numPages; f.thumb = await BP.thumb(pd, 0, 120); pd.destroy(); f.status = 'ready';
@@ -218,6 +223,7 @@
       });
       const pw = r.querySelector('.pw');
       if (pw) { const go = async () => { try { f.bytes = await BP.decrypt(f.bytes, pw.querySelector('input').value); f.wasEncrypted = true; f.pwErr = ''; await finishPdf(f); } catch (e) { f.pwErr = e.message; } afterFilesChanged(); }; pw.querySelector('button').onclick = go; pw.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+      if (f.status === 'ready' && S.files.length > 1) { r.style.cursor = 'pointer'; if (pvFile() === f) r.classList.add('pvsel'); r.addEventListener('click', e => { if (e.target.closest('button,input')) return; S.pvFile = f.id; $$('.frow').forEach(x => x.classList.remove('pvsel')); r.classList.add('pvsel'); refreshPreview(); }); }
       r.addEventListener('dragstart', e => { e.dataTransfer.setData('text/x-bp', String(k)); r.classList.add('drag'); });
       r.addEventListener('dragend', () => r.classList.remove('drag'));
       r.addEventListener('dragover', e => e.preventDefault());
@@ -308,10 +314,164 @@
   /* live previews */
   let pvTimer = null, pvSeq = 0;
   function refreshPreview() {
-    const t = S.tool; if (!t) return;
+    const t = S.tool; if (!t || S.result || S.view !== 'tool') return;
     if (t.preview === 'crop') return previewCrop();
-    if (t.live === 'image') { clearTimeout(pvTimer); pvTimer = setTimeout(previewImage, t.ai ? 400 : 120); }
-    if (t.live === 'crop') previewImgCrop();
+    if (t.live === 'image') { clearTimeout(pvTimer); pvTimer = setTimeout(previewImage, t.ai ? 400 : 120); return; }
+    if (t.live === 'crop') return previewImgCrop();
+    if (t.mode === 'pages' || t.mode === 'editor' || t.mode === 'compare') return;
+    clearTimeout(pvTimer); pvTimer = setTimeout(genericPreview, LIVE[t.id] ? (LIVE[t.id].delay || 350) : 30);
+  }
+
+  /* ---- generic previews: the input file, and a live preview of the result ---- */
+  // live result previews: run the tool on a small part of the input (first pages / first files)
+  const LIVE = {
+    watermark: { pdfPages: 1 }, numbers: { pdfPages: 2 }, headfoot: { pdfPages: 2 }, bates: { pdfPages: 2 }, gray: { pdfPages: 1 }, resize: { pdfPages: 1 }, nup: { pdfPages: 4, files: 1 },
+    flatten: { pdfPages: 1 }, annots: { pdfPages: 1 }, mix: { pdfPages: 2 }, pdf2img: { pdfPages: 1, files: 1 }, pdf2txt: { pdfPages: 2, files: 1 }, pdf2md: { pdfPages: 3, files: 1 },
+    text2pdf: { files: 3, delay: 500 }, img2pdf: { files: 3 }, sheet2pdf: { files: 1 },
+    imgcompress: { files: 1 }, imgresize: { files: 1 }, tojpg: { files: 1 }, imgconvert: { files: 4 }, imgrotate: { files: 1 }, upscale: { files: 1, delay: 600 },
+    dataconv: { files: 1 }, datamerge: {}, dataclean: { files: 1 }, datasplit: {},
+    svgopt: { files: 1 }, svg2png: { files: 1 }, favicon: {},
+    md2pdf: { delay: 600 }, html2pdf: { delay: 600 }, epub2pdf: { manual: true }
+  };
+  const pvFile = () => S.files.find(x => x.id === S.pvFile && x.status === 'ready') || S.files.find(x => x.status === 'ready');
+  const fkind = f => f.kind === 'pdf' ? 'pdf' : /^video\//.test(f.mime) || /\.(mp4|mov|m4v|mkv|webm|avi|wmv|flv|3gp|mpg|mpeg|ts|mts|ogv)$/i.test(f.name) ? 'video' : /^audio\//.test(f.mime) || /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|aif|aiff|amr)$/i.test(f.name) ? 'audio'
+    : /\.(csv|tsv|json|xlsx|xls|xlsm|ods)$/i.test(f.name) ? 'table' : /\.(md|markdown)$/i.test(f.name) ? 'md' : /\.(x?html?)$/i.test(f.name) ? 'html' : /\.epub$/i.test(f.name) ? 'epub' : /\.(txt|log)$/i.test(f.name) ? 'text' : f.kind === 'image' || /\.svg$/i.test(f.name) ? 'image' : 'other';
+  const fileURL = f => f.url || (f.url = URL.createObjectURL(new Blob([f.bytes], { type: f.mime || '' })));
+  function pvSection(title, cls) { const d = document.createElement('section'); d.className = 'pv ' + (cls || ''); d.innerHTML = '<h4>' + esc(title) + '</h4><div class="pvb"></div>'; return d; }
+  function tableHTML(rows, max) {
+    const R = rows.slice(0, max || 20), w = Math.min(30, Math.max(1, ...R.map(r => r.length)));
+    const cell = v => esc(v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? '' : String(v)).slice(0, 80);
+    return '<div class="pvt"><table>' + R.map((r, i) => '<tr>' + Array.from({ length: w }, (_, c) => (i ? '<td>' : '<th>') + cell(r[c]) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>' + (rows.length > R.length ? '<small>First ' + R.length + ' of ' + rows.length + ' rows</small>' : '<small>' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + '</small>');
+  }
+  const sandbox = html => { const fr = document.createElement('iframe'); fr.className = 'pvdoc'; fr.setAttribute('sandbox', ''); fr.setAttribute('referrerpolicy', 'no-referrer'); fr.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank"><style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;color:#10223a}img{max-width:100%}pre{background:#f2f4f7;padding:8px;overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:3px 6px}</style>' + html; return fr; };
+  async function pdfStrip(bytes, n, width, labelFrom) {
+    const box = document.createElement('div'); box.className = 'pvpages';
+    const pd = await BP.pdfjsDoc(bytes); const N = pd.numPages;
+    for (let i = 0; i < Math.min(n, N); i++) { const fig = document.createElement('figure'); fig.innerHTML = '<img alt="Page ' + (i + 1) + '" src="' + await BP.thumb(pd, i, width || 220) + '"><figcaption>Page ' + (i + 1) + '</figcaption>'; box.appendChild(fig); }
+    pd.destroy();
+    if (N > n) { const m = document.createElement('small'); m.textContent = '+ ' + (N - n) + ' more page' + (N - n > 1 ? 's' : ''); box.appendChild(m); }
+    return box;
+  }
+  async function inputPreview(f, el) {
+    const k = fkind(f); const b = el.querySelector('.pvb');
+    if (k === 'pdf') { if (!f.strip) f.strip = await pdfStrip(f.bytes, 6, 200); b.appendChild(f.strip.cloneNode(true)); return; }
+    if (k === 'image') { b.innerHTML = '<img class="pvimg checker" alt="' + esc(f.name) + '" src="' + fileURL(f) + '">'; return; }
+    if (k === 'video') { b.innerHTML = '<video class="pvmedia" controls playsinline preload="metadata" src="' + fileURL(f) + '"></video>'; return; }
+    if (k === 'audio') { b.innerHTML = '<audio class="pvmedia" controls preload="metadata" src="' + fileURL(f) + '"></audio>'; return; }
+    if (k === 'table') { const t = await DATA.read(f); b.innerHTML = (t.length > 1 ? '<small>' + t.length + ' sheets: ' + t.map(x => esc(x.name)).join(', ') + '. Showing the first.</small>' : '') + tableHTML(t[0].rows, 15); return; }
+    if (k === 'md') { await BP.loadScript(EBOOK.LIB.marked); b.appendChild(sandbox(window.marked.parse(new TextDecoder().decode(f.bytes)))); return; }
+    if (k === 'html') { b.appendChild(sandbox(new TextDecoder().decode(f.bytes).replace(/<script[\s\S]*?<\/script>/gi, ''))); return; }
+    if (k === 'text') { const tx = new TextDecoder().decode(f.bytes.subarray(0, 6000)); b.innerHTML = '<pre class="pvtext">' + esc(tx) + (f.bytes.length > 6000 ? '\n…' : '') + '</pre>'; return; }
+    if (k === 'epub') { const info = await EBOOK.epubInfo(f.bytes); b.innerHTML = '<div class="pvepub">' + (info.cover ? '<img alt="Cover" src="' + info.cover + '">' : '') + '<div><b>' + esc(info.title || f.name) + '</b>' + (info.author ? '<small>' + esc(info.author) + '</small>' : '') + '<small>' + info.chapters.length + ' chapters</small><ol>' + info.chapters.slice(0, 12).map(c => '<li>' + esc(c) + '</li>').join('') + (info.chapters.length > 12 ? '<li>…</li>' : '') + '</ol></div></div>'; return; }
+    el.remove();
+  }
+  async function firstPages(f, n) {
+    if (f.kind !== 'pdf') return f;
+    if (!f.pvPdf || f.pvPdf.n !== n) {
+      const src = await BP.PDFDocument.load(f.bytes, { updateMetadata: false, throwOnInvalidObject: false });
+      const N = src.getPageCount(); let bytes = f.bytes;
+      if (N > n) { const d = await BP.PDFDocument.create(); (await d.copyPages(src, Array.from({ length: n }, (_, i) => i))).forEach(p => d.addPage(p)); bytes = await d.save(); }
+      f.pvPdf = { n, bytes, total: N };
+    }
+    return Object.assign({}, f, { bytes: f.pvPdf.bytes, pages: Math.min(n, f.pvPdf.total) });
+  }
+  async function renderOutputs(res, cfg) {
+    const box = document.createElement('div');
+    const outs = res.outputs || []; const o0 = outs[0];
+    if (res.message) { const m = document.createElement('p'); m.className = 'pvmsg'; m.textContent = res.message; box.appendChild(m); }
+    if (!o0) return box;
+    const data = o0.data instanceof Blob ? new Uint8Array(await o0.data.arrayBuffer()) : typeof o0.data === 'string' ? new TextEncoder().encode(o0.data) : o0.data;
+    const x = o0.name.split('.').pop().toLowerCase();
+    const add = h => { const d = document.createElement('div'); d.innerHTML = h; box.appendChild(d); return d; };
+    if (x === 'pdf') box.appendChild(await pdfStrip(data, 3, 440));
+    else if (/^(png|jpe?g|webp|gif|svg)$/.test(x)) { const u = URL.createObjectURL(new Blob([data], { type: x === 'svg' ? 'image/svg+xml' : 'image/' + x.replace('jpg', 'jpeg') })); add('<img class="pvimg checker" alt="Result" src="' + u + '">'); }
+    else if (/^(xlsx|ods)$/.test(x)) { const t = await DATA.read({ name: o0.name, bytes: data }); add(tableHTML(t[0].rows, 15)); }
+    else if (/^(csv|tsv)$/.test(x)) { const t = await DATA.read({ name: o0.name, bytes: data }); add(tableHTML(t[0].rows, 15) + '<details><summary>Show the file text</summary><pre class="pvtext">' + esc(new TextDecoder().decode(data.subarray(0, 4000))) + '</pre></details>'); }
+    else if (/^(txt|md|json|html|css|xml|svg)$/.test(x)) add('<pre class="pvtext">' + esc(new TextDecoder().decode(data.subarray(0, 5000))) + (data.length > 5000 ? '\n…' : '') + '</pre>');
+    else if (x === 'zip') { const z = await JSZip.loadAsync(data); const names = Object.keys(z.files).filter(n => !z.files[n].dir); const imgs = names.filter(n => /\.(png|ico|svg)$/i.test(n) && !/\.ico$/i.test(n)).slice(0, 8); const d = add('<div class="pvzip"></div><small>' + names.length + ' files: ' + names.map(esc).join(', ') + '</small>').querySelector('.pvzip'); for (const n of imgs) { const b = await z.file(n).async('uint8array'); d.insertAdjacentHTML('beforeend', '<figure><img class="checker" alt="' + esc(n) + '" src="' + URL.createObjectURL(new Blob([b], { type: /svg/.test(n) ? 'image/svg+xml' : 'image/png' })) + '"><figcaption>' + esc(n) + '</figcaption></figure>'); } }
+    const size = data.length;
+    add('<small>' + esc(o0.name) + ' · ' + BP.fmtSize(size) + (outs.length > 1 ? ' · and ' + (outs.length - 1) + ' more file' + (outs.length > 2 ? 's' : '') : '') + '</small>');
+    return box;
+  }
+  async function livePreview(t, cfg) {
+    let files = S.files.filter(f => f.status === 'ready');
+    if (cfg.files) files = files.slice(0, cfg.files);
+    if (cfg.pdfPages) files = await Promise.all(files.map(f => firstPages(f, cfg.pdfPages)));
+    const res = await t.run({ files, o: S.o, spec: S.spec, pages: S.pages, objects: [], content: null, progress: () => { }, preview: true });
+    return renderOutputs(res, cfg);
+  }
+  async function genericPreview() {
+    const t = S.tool, w = $('#work'); if (!t || !w || S.result) return;
+    const my = ++pvSeq;
+    const f = pvFile(); const cfg = LIVE[t.id];
+    let box = $('#pvbox');
+    if (!box) { box = document.createElement('div'); box.id = 'pvbox'; w.appendChild(box); }
+    const key = f ? f.id + ':' + f.bytes.length : 'none';
+    if (box.dataset.key !== key) {
+      box.dataset.key = key; box.innerHTML = '';
+      if (f) { const sec = pvSection(S.files.length > 1 ? 'Preview: ' + f.name : 'Your file', 'pvin'); box.appendChild(sec); try { await inputPreview(f, sec); } catch (e) { sec.querySelector('.pvb').innerHTML = '<small>No preview for this file (' + esc(e.message) + ').</small>'; } if (my !== pvSeq) return; }
+      if (f && t.range) setupRange(box, f);
+    }
+    if (t.range) updateRange();
+    if (!cfg) return;
+    if (!S.files.some(x => x.status === 'ready') && !t.allowEmpty) return;
+    let out = box.querySelector('.pvout');
+    if (!out) { out = pvSection(cfg.pdfPages ? 'Preview of the result (first page' + (cfg.pdfPages > 1 ? 's' : '') + ')' : 'Preview of the result', 'pvout'); box.appendChild(out); }
+    const b = out.querySelector('.pvb');
+    if (cfg.manual && !out.dataset.go) { b.innerHTML = '<button class="btn sm" id="pvgo">Show a preview</button> <small>Lays out the whole book, which can take a few seconds.</small>'; $('#pvgo', b).onclick = () => { out.dataset.go = 1; genericPreview(); }; return; }
+    out.classList.add('busy');
+    try {
+      const node = await livePreview(t, cfg);
+      if (my !== pvSeq || !box.isConnected) return;
+      b.replaceChildren(node);
+    } catch (e) { if (my === pvSeq) b.innerHTML = '<small class="pverr">' + esc(e.message || String(e)) + '</small>'; }
+    out.classList.remove('busy');
+  }
+
+  /* ---- media range (trim, video to GIF): timeline with handles over the player ---- */
+  const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1).replace(/\.0$/, ''); };
+  const parseT = v => { v = String(v == null ? '' : v).trim().replace(',', '.'); if (!v) return null; const p = v.split(':').map(Number); return p.some(isNaN) ? null : p.reduce((a, x) => a * 60 + x, 0); };
+  function setupRange(box, f) {
+    const media = box.querySelector('.pvmedia'); if (!media) return;
+    const sec = media.closest('.pv');
+    sec.querySelector('.pvb').insertAdjacentHTML('beforeend', '<div class="tl" id="tl"><canvas id="tlwave"></canvas><div class="sel" id="tlsel"></div><span class="hd" id="tls" title="Start"></span><span class="hd" id="tle" title="End"></span><span class="ph" id="tlph"></span></div>' +
+      '<div class="tlb"><button class="btn sm" data-r="s">Set start here</button><button class="btn sm" data-r="e">Set end here</button><button class="btn sm" data-r="p">▶ Play the selection</button><small id="tlinfo"></small></div>');
+    const tl = $('#tl'), R = S.tool.range;
+    const dur = () => media.duration && isFinite(media.duration) ? media.duration : 0;
+    const setO = (k, v) => { S.o[k] = R.dur && k === R.dur ? String(Math.round(v * 10) / 10) : fmtT(v); const inp = $('[data-o="' + k + '"]'); if (inp) inp.value = S.o[k]; updateRange(); };
+    const getS = () => parseT(S.o[R.start]) || 0, getE = () => R.dur ? getS() + (+S.o[R.dur] || 0) : (parseT(S.o[R.end]) == null ? dur() : parseT(S.o[R.end]));
+    const setE = v => R.dur ? setO(R.dur, Math.max(0.5, v - getS())) : setO(R.end, v);
+    media.addEventListener('loadedmetadata', () => { updateRange(); if (fkind(f) === 'video' && !f.thumb) videoThumb(f, media); });
+    media.addEventListener('timeupdate', () => { updateRange(); if (media.dataset.stopAt && media.currentTime >= +media.dataset.stopAt) { media.pause(); delete media.dataset.stopAt; } });
+    let drag = null;
+    tl.onpointerdown = e => { const r = tl.getBoundingClientRect(); const t0 = (e.clientX - r.left) / r.width * dur(); drag = e.target.id === 'tls' ? 's' : e.target.id === 'tle' ? 'e' : (Math.abs(t0 - getS()) < Math.abs(t0 - getE()) ? 's' : 'e'); tl.setPointerCapture(e.pointerId); move(e); };
+    const move = e => { if (!drag || !dur()) return; const r = tl.getBoundingClientRect(); const v = Math.max(0, Math.min(dur(), (e.clientX - r.left) / r.width * dur())); if (drag === 's') setO(R.start, Math.min(v, getE() - 0.1)); else setE(Math.max(v, getS() + 0.1)); media.currentTime = v; };
+    tl.onpointermove = move; tl.onpointerup = tl.onpointercancel = () => { drag = null; };
+    sec.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = b.dataset.r; if (r === 's') setO(R.start, Math.min(media.currentTime, Math.max(0, getE() - 0.1))); else if (r === 'e') setE(Math.max(media.currentTime, getS() + 0.1)); else { media.currentTime = getS(); media.dataset.stopAt = getE(); media.play(); } });
+    if (f.bytes.length < 80e6) waveform(f).then(pk => { const c = $('#tlwave'); if (!c || !pk) return; c.width = pk.length; c.height = 60; const x = c.getContext('2d'); x.fillStyle = 'rgba(16,34,58,.35)'; pk.forEach((v, i) => { const h = Math.max(1, v * 56); x.fillRect(i, 30 - h / 2, 1, h); }); }).catch(() => { });
+    setupRange.cur = { media, getS, getE, dur };
+  }
+  function updateRange() {
+    const c = setupRange.cur; if (!c || !c.media.isConnected) return; const d = c.dur(); if (!d) return;
+    const s = Math.max(0, Math.min(d, c.getS())), e = Math.max(s, Math.min(d, c.getE()));
+    const P = v => (v / d * 100) + '%';
+    $('#tlsel').style.left = P(s); $('#tlsel').style.width = ((e - s) / d * 100) + '%'; $('#tls').style.left = P(s); $('#tle').style.left = P(e); $('#tlph').style.left = P(c.media.currentTime);
+    $('#tlinfo').textContent = 'Keeping ' + fmtT(s) + ' → ' + fmtT(e) + ' (' + (e - s).toFixed(1) + ' s of ' + fmtT(d) + ')';
+  }
+  async function waveform(f) {
+    if (!f.peaks) {
+      const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!AC) return null;
+      const ctx = new AC(1, 44100, 44100); const buf = await ctx.decodeAudioData(f.bytes.slice().buffer);
+      const ch = buf.getChannelData(0), N = 600, step = Math.max(1, Math.floor(ch.length / N)), pk = []; let mx = 0;
+      for (let i = 0; i < N; i++) { let m = 0; for (let j = i * step, e = Math.min(ch.length, j + step); j < e; j += 4) { const v = Math.abs(ch[j]); if (v > m) m = v; } pk.push(m); if (m > mx) mx = m; }
+      f.peaks = pk.map(v => v / (mx || 1));
+    }
+    return f.peaks;
+  }
+  function videoThumb(f, media) {
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = fileURL(f);
+    v.addEventListener('loadeddata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }, { once: true });
+    v.addEventListener('seeked', () => { const c = document.createElement('canvas'); const k = 160 / Math.max(v.videoWidth, v.videoHeight, 1); c.width = Math.max(1, v.videoWidth * k); c.height = Math.max(1, v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); f.thumb = c.toDataURL('image/jpeg', .8); const i = S.files.indexOf(f); const row = $$('.frow')[i]; if (row) { const ph = row.querySelector('.ph,img'); if (ph) ph.outerHTML = '<img alt="" src="' + f.thumb + '">'; } }, { once: true });
   }
   async function previewSource() {
     const f = S.files.find(x => x.status === 'ready'); if (!f) return null;

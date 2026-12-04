@@ -114,7 +114,7 @@ self.onmessage = async (e) => {
       return { outputs: outs, message: BP.fmtSize(before) + ' → ' + BP.fmtSize(after) + (after < before ? ' (' + Math.round((1 - after / before) * 100) + '% smaller).' : '. The original was already well compressed; try “Smallest file” or a lower size.') };
     } });
 
-  add({ id: 'mtrim', name: 'Trim video or audio', desc: 'Cut the start and end off a video or a sound file.', accept: VIDEO + ',' + AUDIO, multi: false, action: 'Trim', note: NOTE,
+  add({ id: 'mtrim', name: 'Trim video or audio', desc: 'Cut the start and end off a video or a sound file.', accept: VIDEO + ',' + AUDIO, multi: false, action: 'Trim', note: NOTE, range: { start: 'start', end: 'end' },
     opts: [{ id: 'start', type: 'text', label: 'Start at', value: '0:00', placeholder: '0:15' }, { id: 'end', type: 'text', label: 'End at (empty: until the end)', value: '', placeholder: '1:30' },
       { id: 'exact', type: 'checkbox', label: 'Cut exactly at these times (slower: the video is re-encoded)', value: true }],
     async run({ files, o, progress }) {
@@ -168,7 +168,7 @@ self.onmessage = async (e) => {
   add({ id: 'xaudio', name: 'Extract audio', desc: 'Save the sound of a video as an MP3, M4A or WAV file.', accept: VIDEO, action: 'Extract audio', note: NOTE, opts: aOpts,
     async run({ files, o, progress }) { return TOOLS.byId.aconvert.run({ files, o, progress }); } });
 
-  add({ id: 'vid2gif', name: 'Video to GIF', desc: 'Turn a short video clip into an animated GIF.', accept: VIDEO, multi: false, action: 'Create GIF', note: 'GIFs get big quickly: keep clips short (under 15 seconds) and small.',
+  add({ id: 'vid2gif', name: 'Video to GIF', desc: 'Turn a short video clip into an animated GIF.', accept: VIDEO, multi: false, action: 'Create GIF', note: 'GIFs get big quickly: keep clips short (under 15 seconds) and small.', range: { start: 'start', dur: 'dur' },
     opts: [{ id: 'start', type: 'text', label: 'Start at', value: '0:00' }, { id: 'dur', type: 'number', label: 'Length (seconds)', value: 5, min: 1, max: 60 },
       { id: 'w', type: 'select', label: 'Width', value: '480', options: [['240', '240 px'], ['320', '320 px'], ['480', '480 px'], ['640', '640 px'], ['800', '800 px']] },
       { id: 'fps', type: 'select', label: 'Smoothness', value: '12', options: [['8', '8 frames/s (smaller)'], ['12', '12 frames/s'], ['15', '15 frames/s'], ['24', '24 frames/s (smoother)']] }],

@@ -419,6 +419,24 @@ var EBOOK = (function () {
       return { outputs: outs, preview: { text: first.slice(0, 5000) + (first.length > 5000 ? '\n…' : '') } };
     } });
 
+  // cover, title, author and chapter titles, for the preview
+  async function epubInfo(bytes) {
+    const z = await JSZip.loadAsync(bytes);
+    const read = async p => { const e = z.file(p) || z.file(decodeURIComponent(p)); return e ? e.async('uint8array') : null; };
+    const cont = await read('META-INF/container.xml'); if (!cont) throw new Error('not a valid EPUB');
+    const opfPath = (dec(cont).match(/full-path="([^"]+)"/) || [])[1]; if (!opfPath) throw new Error('no package file');
+    const P = new DOMParser(); const opf = P.parseFromString(dec(await read(opfPath)), 'application/xml');
+    const meta = n => { const el = opf.getElementsByTagNameNS('*', n)[0]; return el ? el.textContent.trim() : ''; };
+    const items = [...opf.getElementsByTagNameNS('*', 'item')].map(it => ({ id: it.getAttribute('id'), href: resolve(opfPath, it.getAttribute('href')), type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || '' }));
+    const coverId = [...opf.getElementsByTagNameNS('*', 'meta')].find(m => m.getAttribute('name') === 'cover');
+    const cov = items.find(i => /cover-image/.test(i.props)) || (coverId && items.find(i => i.id === coverId.getAttribute('content') && /^image\//.test(i.type))) || items.find(i => /^image\//.test(i.type) && /cover/i.test(i.href + i.id));
+    let cover = null; if (cov) { const b = await read(cov.href); if (b) cover = URL.createObjectURL(new Blob([b], { type: cov.type })); }
+    const chapters = []; const nav = items.find(i => /\bnav\b/.test(i.props));
+    if (nav) { const nd = P.parseFromString(dec(await read(nav.href)), 'application/xhtml+xml'); const n = nd.querySelector('nav') || nd; n.querySelectorAll('a[href]').forEach(a => { const t = a.textContent.replace(/\s+/g, ' ').trim(); if (t) chapters.push(t); }); }
+    else { const ncx = items.find(i => /ncx/.test(i.type)); if (ncx) { const nd = P.parseFromString(dec(await read(ncx.href)), 'application/xml'); [...nd.getElementsByTagNameNS('*', 'text')].forEach((l, i) => { if (l.parentNode.parentNode.localName === 'navPoint') chapters.push(l.textContent.trim()); }); } }
+    return { title: meta('title'), author: meta('creator'), cover, chapters };
+  }
+
   for (const t of T) { TOOLS.list.push(t); TOOLS.byId[t.id] = t; }
-  return { htmlBlocks, typeset, loadFonts, list: T };
+  return { htmlBlocks, typeset, loadFonts, epubInfo, LIB, list: T };
 })();
